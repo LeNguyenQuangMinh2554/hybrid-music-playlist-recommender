@@ -1,8 +1,7 @@
-# Music Recommender System
-### Hybrid Playlist Generator: Content-Based + GRU Sequential + Smooth Transitions
+# Hybrid Music Playlist Recommender
 
-> **Chuyên đề 1** — Recommender Systems  
-> Topic: Automated Personalized Playlist Generation with Seamless Auditory Transitions
+A playlist-generation prototype combining content-based similarity, a GRU
+sequence model, and smooth track ordering.
 
 ---
 
@@ -36,7 +35,7 @@ Song Catalogue ───► Content-Based (Cosine) ──┘
 
 ## Requirements
 - Python 3.11+
-- MySQL 9.x (running locally, password: `root`)
+- MySQL 8+ (configured with `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`)
 - [uv](https://github.com/astral-sh/uv) package manager
 
 ---
@@ -58,6 +57,11 @@ uv run python main.py --user alice
 
 # Or with a different user
 uv run python main.py --user bob
+```
+
+### Run the web interface
+```bash
+uv run streamlit run app/web.py
 ```
 
 ---
