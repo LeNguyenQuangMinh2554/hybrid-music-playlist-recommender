@@ -34,33 +34,95 @@ Song Catalogue ───► Content-Based (Cosine) ──┘
 ---
 
 ## Requirements
-- Python 3.11+
-- MySQL 8+ (configured with `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`)
-- [uv](https://github.com/astral-sh/uv) package manager
+- Docker Desktop with Docker Compose v2
+- WSL 2 enabled on Windows
+- At least 8 GB free disk space for Python and PyTorch dependencies
+- Internet access for the first image build and dataset download
 
 ---
 
-## Quick Start
+## Quick Start with Docker
 
-```bash
-# 1. Ingest dataset into MySQL (first time only)
-uv run python main.py --ingest
+Docker is the recommended setup. Python, uv, MySQL, and SQL schema
+initialization all run inside containers. Nothing needs to be installed directly
+on the host except Docker Desktop.
 
-# 2. Train the GRU sequential model
-uv run python main.py --train
+### Windows setup
 
-# 3. Run offline evaluation
-uv run python main.py --eval
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+2. Enable **Use the WSL 2 based engine** in Docker Desktop.
+3. If Docker reports that WSL needs updating, run PowerShell as Administrator:
 
-# 4. Launch interactive CLI
-uv run python main.py --user alice
-
-# Or with a different user
-uv run python main.py --user bob
+```powershell
+wsl --update
 ```
 
-### Run the web interface
+Restart Docker Desktop after the update.
+
+### Start the project
+
+Clone the repository, open a terminal in its directory, then run:
+
 ```bash
+docker compose up --build -d
+docker compose ps
+```
+
+Open <http://localhost:8501> after `mysql` is `healthy` and `app` is `Up`.
+The first build downloads PyTorch and can take several minutes. The first app
+start downloads the Spotify dataset.
+
+```bash
+# Ingest the dataset into MySQL (normally first time only)
+docker compose run --rm app uv run --no-sync python main.py --ingest
+
+# Train the GRU sequential model
+docker compose run --rm app uv run --no-sync python main.py --train
+
+# Run offline evaluation
+docker compose run --rm app uv run --no-sync python main.py --eval
+
+# Launch the interactive CLI
+docker compose run --rm app uv run --no-sync python main.py --user alice
+
+# Or with a different user
+docker compose run --rm app uv run --no-sync python main.py --user bob
+```
+
+### View logs
+```bash
+docker compose logs -f app
+```
+
+### Useful Docker commands
+
+```bash
+# Force a fresh ingest
+docker compose run --rm app uv run --no-sync python main.py --ingest --force
+
+# Stop containers without deleting data
+docker compose down
+
+# Stop containers and permanently reset database/application data
+docker compose down -v
+
+# Rebuild after changing pyproject.toml or Dockerfile
+docker compose build --no-cache
+docker compose up -d
+```
+
+Named volumes persist across normal stops and rebuilds. The SQL schema is
+applied automatically when the MySQL volume is created for the first time.
+
+### Optional native development
+
+Native execution is not required. If needed, install Python 3.11, uv, and
+MySQL 8+ yourself, configure `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and
+`DB_NAME`, then run:
+
+```bash
+uv sync
+uv run python main.py --ingest
 uv run streamlit run app/web.py
 ```
 
